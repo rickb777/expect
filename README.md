@@ -64,10 +64,9 @@ This runs some function and checks whether it panicked.
 
 ## Application
 
-The eight primary functions above all take the **actual value** under test as their input.
+All of the eight primary functions above take the **actual value** under test as their input.
 
-Other parameters can also be passed in. If any of these other parameters is a non-nil `error`, the assertion will fail and give a corresponding error message. Any other parameters are ignored; this
-includes any nil `error`.
+Other parameters can also be passed in. If any of these other parameters is a non-nil `error`, the assertion will fail and give a corresponding error message. Any other parameters are ignored; this includes any nil `error`.
 
 **Error** is slightly different - it considers the *last* non-nil `error` as its actual input. Any other parameters are ignored; this includes any nil `error`.
 
@@ -167,7 +166,7 @@ For **Map**, `ToHaveSize(t, expected)` is a synonym for `ToHaveLength(t, expecte
 All categories include the general method `Not()`. This inverts the assertion defined by the `ToXxxx` method that follows it.
 
 ```go
-    // `Not()` simply negates what follows.
+// `Not()` simply negates what follows.
 expect.Number(v).Not().ToBe(t, 321)
 ```
 
@@ -178,7 +177,7 @@ expect.Number(v).Not().ToBe(t, 321)
 * If any of them succeed, the test will pass.
 * If all of them fail, the error message will list all the possibilities in the expected outcome.
 
-There is no need for 'and' conjunctions because you simply add more assertions.
+There is no need for 'and' conjunctions because you simply add more `expect` assertions.
 
 ## Extra Information Methods
 
