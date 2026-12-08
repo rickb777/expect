@@ -60,7 +60,7 @@ func (a SliceType[T]) ToBeNil(t Tester) {
 	a.allOtherArgumentsMustNotBeError(t)
 
 	if !a.not && !isNilish(a.actual) {
-		a.describeActualExpectedM("%T len:%d ―――\n%s", a.actual, len(a.actual), verbatim2(a.actual))
+		a.describeActualExpectedM("%T len:%d ―――\n%s", a.actual, len(a.actual), verbatim(a.actual))
 		a.addExpectation("to be nil.\n")
 	} else if a.not && isNilish(a.actual) {
 		a.describeActualExpected1("%T ", a.actual)
@@ -97,7 +97,7 @@ func (a SliceType[T]) ToBe(t Tester, expected ...T) {
 		}
 		a.addExpectation("%s", strings.ReplaceAll(diffs, " ", " "))
 	} else if a.not && diffs == "" {
-		a.describeActualExpected1("%T not to be len:%d ―――\n%s", a.actual, len(a.actual), verbatim2(a.actual))
+		a.describeActualExpected1("%T not to be len:%d ―――\n%s", a.actual, len(a.actual), verbatim(a.actual))
 	} else {
 		a.passes++
 	}

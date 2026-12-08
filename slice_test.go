@@ -105,7 +105,7 @@ func TestSliceToBeNilOrNot(t *testing.T) {
 	s1 := []int{1, 2, 2 << 20}
 	expect.Slice(s1).I("stuff").ToBeNil(c)
 	c.shouldHaveCalledErrorf(t, "Expected stuff []int len:3 ―――\n"+
-		"[1 2 2097152]\n"+
+		"[]int{1, 2, 2097152}\n"+
 		"――― to be nil.\n")
 
 	expect.Slice(s1).Not().ToBeNil(c)

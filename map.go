@@ -63,7 +63,7 @@ func (a MapType[K, V]) ToBeNil(t Tester) {
 
 	if !a.not && !isNilish(a.actual) {
 		a.describeActualExpected1("%T len:%d ―――\n%s――― to be nil\n",
-			a.actual, len(a.actual), verbatim2(a.actual))
+			a.actual, len(a.actual), verbatim(a.actual))
 	} else if a.not && isNilish(a.actual) {
 		a.describeActualExpected1("%T not to be nil\n", a.actual)
 	} else {
@@ -96,7 +96,7 @@ func (a MapType[K, V]) ToBe(t Tester, expected map[K]V) {
 		}
 		a.addExpectation("%s", strings.ReplaceAll(diffs, " ", " "))
 	} else if a.not && diffs == "" {
-		a.describeActualExpected1("%T not to be len:%d ―――\n%s", a.actual, len(a.actual), verbatim1(a.actual))
+		a.describeActualExpected1("%T not to be len:%d ―――\n%s", a.actual, len(a.actual), fmt.Sprintf("%+v\n", a.actual))
 	} else {
 		a.passes++
 	}

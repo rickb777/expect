@@ -7,6 +7,7 @@ import (
 	"reflect"
 	"strings"
 	"unicode"
+	"unicode/utf8"
 
 	gocmp "github.com/google/go-cmp/cmp"
 )
@@ -165,37 +166,67 @@ func notS(not bool) string {
 	return ""
 }
 
-func verbatim1(v any) string {
-	return fmt.Sprintf("%+v\n", v)
+func verbatim(v any) string {
+	if v == nil {
+		return "<nil>\n"
+	}
+
+	return reflectValueAsString(reflect.ValueOf(v)) + "\n"
 }
 
-func verbatim2(v any) string {
-	t := reflect.TypeOf(v)
-	k0 := t.Kind()
+func reflectValueAsString(r reflect.Value) string {
+	k0 := r.Kind()
 
 	if isBuiltIn(k0) {
-		return fmt.Sprintf("%+v\n", v)
+		return fmt.Sprintf("%v", r)
 	}
 
 	switch k0 {
-	case reflect.Map:
-		//k1 := t.Key().Kind()
-		//k2 := t.Elem().Kind()
-		return gocmpDiffAsVerbatimString(v)
+	case reflect.Interface, reflect.Pointer, reflect.UnsafePointer:
+		if r.IsNil() {
+			return "<nil>"
+		}
+		return reflectValueAsString(r.Elem())
 
 	case reflect.Slice:
-		k1 := t.Elem().Kind()
-		switch k1 {
-		case reflect.Uint8:
-			return fmt.Sprintf("%+v\n%q\n", v, v)
-		case reflect.Uint16, reflect.Uint32, reflect.Uint64:
-			return fmt.Sprintf("%+v\n%#v\n", v, v)
-		case reflect.Struct, reflect.Slice, reflect.Array, reflect.Map, reflect.Pointer:
-			return gocmpDiffAsVerbatimString(v)
+		if r.IsNil() {
+			return "<nil>"
 		}
+		return reflectSliceAsString(r)
+
+	case reflect.Array:
+		return reflectSliceAsString(r)
+
+	case reflect.Struct:
+		return gocmpDiffAsVerbatimString(r.Interface())
+
+	case reflect.Map:
+		if r.IsNil() {
+			return "<nil>"
+		}
+		return gocmpDiffAsVerbatimString(r.Interface())
 	}
 
-	return fmt.Sprintf("%+v\n", v)
+	return fmt.Sprintf("%+v", r.Interface())
+}
+
+func reflectSliceAsString(r reflect.Value) string {
+	if r.Len() == 0 {
+		return "[]"
+	}
+	v := r.Interface()
+	k1 := r.Index(0).Kind()
+	// special cases for unsigned values: it may help to show two representations
+	switch k1 {
+	case reflect.Uint8:
+		if utf8.Valid(v.([]byte)) {
+			return fmt.Sprintf("%+v\n%q", v, v)
+		}
+		return fmt.Sprintf("%+v\n%#v", v, v)
+	case reflect.Uint16, reflect.Uint32, reflect.Uint64:
+		return fmt.Sprintf("%+v\n%#v", v, v)
+	}
+	return gocmpDiffAsVerbatimString(v)
 }
 
 type private struct{}
@@ -206,7 +237,7 @@ func gocmpDiffAsVerbatimString(v any) string {
 	for _, line := range strings.Split(s, "\n") {
 		if strings.HasPrefix(line, "+") {
 			r1 := strings.TrimLeftFunc(line[1:], unicode.IsSpace)
-			return strings.TrimRight(r1, ",") + "\n"
+			return strings.TrimRight(r1, ",")
 		}
 	}
 	return ""
