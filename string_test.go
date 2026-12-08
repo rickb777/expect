@@ -381,6 +381,19 @@ func ExampleStringType_ToBe() {
 	expect.String(s).Info("loop %d", i).Not().ToBe(t, "goodbye")
 }
 
+func ExampleStringOr_Or() {
+	var t *testing.T
+
+	// String matching can use any string, or subtype of string, or slice of bytes or runes
+	for _, s := range []string{"Alpha", "Beta", "Gamma"} {
+		expect.String(s).ToBe(nil, "Alpha").
+			Or().ToBe(nil, "Beta").
+			Or().ToBe(t, "Gamma")
+	}
+	// Notice that the third assertion uses `t` but the others don't. The non-nil `t` tells
+	// the assertion that it is the last.
+}
+
 func ExampleStringType_ToMatch() {
 	var t *testing.T
 

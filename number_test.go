@@ -373,7 +373,7 @@ func TestNumberNotToBeBetweenOrEqual(t *testing.T) {
 func ExampleOrderedType_ToBe() {
 	var t *testing.T
 
-	// Number matching can use any size of int or uint or float, or subtype of any of them.
+	// Number matching can use any size of int or uint or float, or subtype of them (see [cmp.Ordered]).
 	// This example allows either of the two expected values.
 	v := 123
 	expect.Number(v).ToBe(nil, 123).Or().ToBe(t, 125)
@@ -386,7 +386,7 @@ func ExampleOrderedType_ToBe() {
 func ExampleOrderedType_ToBeBetween() {
 	var t *testing.T
 
-	// number matching can use any size of int or uint or float, or subtype of any of them
+	// Number matching can use any size of int or uint or float, or subtype of them (see [cmp.Ordered]).
 	v := 123
 	expect.Number(v).ToBeBetween(t, 100, 200)
 
@@ -397,10 +397,22 @@ func ExampleOrderedType_ToBeBetween() {
 func ExampleOrderedType_ToBeGreaterThan() {
 	var t *testing.T
 
-	// number matching can use any size of int or uint or float, or subtype of any of them
+	// Number matching can use any size of int or uint or float, or subtype of them (see [cmp.Ordered]).
 	v := 123
 	expect.Number(v).ToBeGreaterThan(t, 100)
 
 	var i int // some loop counter
 	expect.Number(v).Info("loop %d", i).Not().ToBeGreaterThan(t, 200)
+}
+
+func ExampleOrderedOr_Or() {
+	var t *testing.T
+
+	// Number matching can check alternatives
+	v := 123
+	expect.Number(v).ToBeLessThan(nil, 100).
+		Or().ToBeGreaterThan(nil, 200).
+		Or().ToBe(t, 123)
+	// Notice that the last assertion uses `t` but the others don't. The non-nil `t` tells
+	// the assertion that it is the last.
 }

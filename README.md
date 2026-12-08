@@ -119,7 +119,7 @@ The assertions available are intended to be obvious to use because they relate t
 Many categories have
 
 * `ToBe(t, expected)` **tests for equality**, whereas
-* `ToEqual(t, expected)` tests for equality ignoring whether the concrete types match or not - `ToBe` should be preferred but `ToEqual` is sometimes more convenient
+* `ToEqual(t, expected)` tests for equality ignoring whether the concrete types match - `ToBe` should be preferred, but `ToEqual` is sometimes more convenient
 
 Another group of related assertions is
 
@@ -172,7 +172,7 @@ expect.Number(v).Not().ToBe(t, 321)
 
 ## Conjunction Method
 
-**Number** and **String** have `Or()` that allows multiple alternatives to be accepted. Please see the examples.
+**Number** and **String** have `Or()` that allows multiple alternatives to be accepted. Only the *last* `ToXxx` assertion has `t *tester.T` passed in (preceding ones should be nil). Please see the examples.
 
 * If any of them succeed, the test will pass.
 * If all of them fail, the error message will list all the possibilities in the expected outcome.
