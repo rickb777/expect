@@ -224,4 +224,6 @@ This has been quite stable for some time and is available for general use.
 This API was mostly inspired by these
 
 * [Gomega](https://github.com/onsi/gomega) had some great ideas but is overly complex to use.
-* [Testify](https://github.com/stretchr/testify) was essentially simple to use but lacked flexibility, possibly because the API is not fluent, and had various gotchas.
+* [Testify](https://github.com/stretchr/testify) was essentially simple to use but lacked flexibility, possibly because the API is not fluent, and had various minor gotchas.
+
+Both pre-dated generics so they depended heavily on `any` instead of strong type checking.
