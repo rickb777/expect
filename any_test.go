@@ -213,6 +213,20 @@ func TestAnyToEqualOrNot(t *testing.T) {
 `)
 }
 
+func TestAnyToBeNilUnsafePointer(t *testing.T) {
+	c := &capture{}
+
+	var p unsafe.Pointer
+	expect.Any(p).ToBeNil(c)
+	c.shouldNotHaveHadAnError(t)
+
+	n := 1
+	expect.Any(unsafe.Pointer(&n)).ToBeNil(c)
+	c.shouldHaveCalledErrorfRE(t, `Expected unsafe.Pointer ―――
+0x[0-9a-f]+
+――― to be nil\.`)
+}
+
 func ExampleAnyType_ToBe() {
 	var t *testing.T
 
@@ -229,17 +243,4 @@ func ExampleAnyType_ToBe() {
 
 	// Info gives more information when the test fails, such as within a loop
 	expect.Any(v).Info("loop %d", i).ToBe(t, pair{1, 2})
-}
-
-func TestAnyToBeNilUnsafePointer(t *testing.T) {
-	c := &capture{}
-	var p unsafe.Pointer
-	expect.Any(p).ToBeNil(c)
-	c.shouldNotHaveHadAnError(t)
-
-	n := 1
-	expect.Any(unsafe.Pointer(&n)).ToBeNil(c)
-	c.shouldHaveCalledErrorfRE(t, `Expected unsafe.Pointer ―――
-0x[0-9a-f]+
-――― to be nil\.`)
 }
