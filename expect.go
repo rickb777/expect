@@ -219,7 +219,7 @@ func reflectSliceAsString(r reflect.Value) string {
 	// special cases for unsigned values: it may help to show two representations
 	switch k1 {
 	case reflect.Uint8:
-		if utf8.Valid(v.([]byte)) {
+		if r.Kind() == reflect.Slice && utf8.Valid(r.Bytes()) {
 			return fmt.Sprintf("%+v\n%q", v, v)
 		}
 		return fmt.Sprintf("%+v\n%#v", v, v)
