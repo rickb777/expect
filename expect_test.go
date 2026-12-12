@@ -174,3 +174,23 @@ type Foo struct {
 	yang string
 	opt  *string
 }
+
+func TestVerbatimByteSequences(t *testing.T) {
+	type byteSlice []byte
+	type octet byte
+	for _, tc := range []struct {
+		name  string
+		value any
+		want  string
+	}{
+		{"byte array", [2]byte{'O', 'K'}, "[79 75]\n[2]uint8{0x4f, 0x4b}\n"},
+		{"named byte slice", byteSlice{'O', 'K'}, "[79 75]\n\"OK\"\n"},
+		{"named byte elements", []octet{'O', 'K'}, "[79 75]\n\"OK\"\n"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			if got := verbatim(tc.value); got != tc.want {
+				t.Fatalf("verbatim(%T) = %q, want %q", tc.value, got, tc.want)
+			}
+		})
+	}
+}
