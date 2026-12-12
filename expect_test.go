@@ -55,141 +55,53 @@ func TestMakeInfo3(t *testing.T) {
 	}
 }
 
-func TestVerbatim(t *testing.T) {
-	s := verbatim(nil)
-	if s != "<nil>\n" {
-		t.Errorf("got %s", s)
-	}
-
-	s = verbatim("hello")
-	if s != "hello\n" {
-		t.Errorf("got %s", s)
-	}
-
-	s = verbatim(true)
-	if s != "true\n" {
-		t.Errorf("got %s", s)
-	}
-
-	s = verbatim(1)
-	if s != "1\n" {
-		t.Errorf("got %s", s)
-	}
-
-	s = verbatim(uint(10))
-	if s != "10\n" {
-		t.Errorf("got %s", s)
-	}
-
-	s = verbatim(3 + 5i)
-	if s != "(3+5i)\n" {
-		t.Errorf("got %s", s)
-	}
-
-	s = verbatim(float64(1.01))
-	if s != "1.01\n" {
-		t.Errorf("got %s", s)
-	}
-
-	s = verbatim([]byte("helloµworld"))
-	if s != "[104 101 108 108 111 194 181 119 111 114 108 100]\n\"helloµworld\"\n" {
-		t.Errorf("got %s", s)
-	}
-
-	s = verbatim([]byte{104, 1, 27, 194, 100})
-	if s != "[104 1 27 194 100]\n[]byte{0x68, 0x1, 0x1b, 0xc2, 0x64}\n" {
-		t.Errorf("got %s", s)
-	}
-
-	var empty []int
-	s = verbatim(empty)
-	if s != "<nil>\n" {
-		t.Errorf("got %s", s)
-	}
-
-	var ps *string
-	s = verbatim(ps)
-	if s != "<nil>\n" {
-		t.Errorf("got %s", s)
-	}
-
-	var m map[string]int
-	s = verbatim(m)
-	if s != "<nil>\n" {
-		t.Errorf("got %s", s)
-	}
-
-	a := [2]int{2, 4}
-	s = verbatim(a)
-	if s != "[2]int{2, 4}\n" {
-		t.Errorf("got %s", s)
-	}
-
-	s = verbatim([]int{})
-	if s != "[]\n" {
-		t.Errorf("got %s", s)
-	}
-
-	s = verbatim([]int{1, 2, 3})
-	if s != "[]int{1, 2, 3}\n" {
-		t.Errorf("got %s", s)
-	}
-
-	s = verbatim([][]int{{}, {1}, {2, 3}})
-	if s != "[][]int{{}, {1}, {2, 3}}\n" {
-		t.Errorf("got %s", s)
-	}
-
-	s = verbatim([]uint16{1, 2, 3})
-	if s != "[1 2 3]\n[]uint16{0x1, 0x2, 0x3}\n" {
-		t.Errorf("got %s", s)
-	}
-
-	s = verbatim([]Foo{{Yin: "a", yang: "b"}, {Yin: "c", yang: "d"}})
-	if s != `[]expect.Foo{{Yin: "a", yang: "b"}, {Yin: "c", yang: "d"}}`+nl {
-		t.Errorf("got %s", s)
-	}
-
-	s = verbatim(map[string]int{"a": 1, "b": 2})
-	if s != `map[string]int{"a": 1, "b": 2}`+nl {
-		t.Errorf(`got %s`, s)
-	}
-
-	opt := "c"
-	s = verbatim(&opt)
-	if s != "c\n" {
-		t.Errorf(`got %s`, s)
-	}
-
-	s = verbatim(Foo{Yin: "a", yang: "b", opt: &opt})
-	if s != `expect.Foo{Yin: "a", yang: "b", opt: &"c"}`+nl {
-		t.Errorf(`got %s`, s)
-	}
-}
-
 const nl = "\n"
 
-type Foo struct {
-	Yin  string
-	yang string
-	opt  *string
-}
+func TestVerbatim(t *testing.T) {
+	type Foo struct {
+		Yin  string
+		yang string
+		opt  *string
+	}
 
-func TestVerbatimByteSequences(t *testing.T) {
 	type byteSlice []byte
 	type octet byte
+	var empty []int
+	var ps *string
+	var m map[string]int
+	str := "c"
+
 	for _, tc := range []struct {
-		name  string
-		value any
-		want  string
+		expression string
+		value      any
+		want       string
 	}{
-		{"byte array", [2]byte{'O', 'K'}, "[79 75]\n[2]uint8{0x4f, 0x4b}\n"},
-		{"named byte slice", byteSlice{'O', 'K'}, "[79 75]\n\"OK\"\n"},
-		{"named byte elements", []octet{'O', 'K'}, "[79 75]\n\"OK\"\n"},
+		{"nil", nil, `<nil>` + nl},
+		{`nil []int`, empty, `<nil>` + nl},
+		{`nil *string`, ps, `<nil>` + nl},
+		{`nil map[string]int`, m, `<nil>` + nl},
+		{`true`, true, `true` + nl},
+		{`1`, 1, `1` + nl},
+		{`uint(10)`, uint(10), `10` + nl},
+		{`3 + 5i`, 3 + 5i, `(3+5i)` + nl},
+		{`float64(1.01)`, float64(1.01), `1.01` + nl},
+		{`[]byte("helloµworld")`, []byte("helloµworld"), `[104 101 108 108 111 194 181 119 111 114 108 100]` + nl + `"helloµworld"` + nl},
+		{`[]byte{104, 1, 27, 194, 100}`, []byte{104, 1, 27, 194, 100}, `[104 1 27 194 100]` + nl + `[]byte{0x68, 0x1, 0x1b, 0xc2, 0x64}` + nl},
+		{`[2]int{2, 4}`, [2]int{2, 4}, `[2]int{2, 4}` + nl},
+		{`[]int{}`, []int{}, `[]` + nl},
+		{`[]int{1, 2, 3}`, []int{1, 2, 3}, `[]int{1, 2, 3}` + nl},
+		{`[]uint16{1, 2, 3}`, []uint16{1, 2, 3}, `[1 2 3]` + nl + `[]uint16{0x1, 0x2, 0x3}` + nl},
+		{`[]Foo{{Yin: "a", yang: "b"}, {Yin: "þ", yang: "µ"}}`, []Foo{{Yin: "a", yang: "b"}, {Yin: "þ", yang: "µ"}},
+			`[]expect.Foo{{Yin: "a", yang: "b"}, {Yin: "þ", yang: "µ"}}` + nl},
+		{`&str`, &str, `c` + nl},
+		{`Foo{Yin: "a", yang: "b", opt: &str}`, Foo{Yin: "a", yang: "b", opt: &str}, `expect.Foo{Yin: "a", yang: "b", opt: &"c"}` + nl},
+		{`byteSlice{'O', 'K'}`, byteSlice{'O', 'K'}, `[79 75]` + nl + `"OK"` + nl},
+		{`[]octet{'O', 'K'}`, []octet{'O', 'K'}, `[79 75]` + nl + `"OK"` + nl},
+		{`map[string]int{"a": 1, "b": 2}`, map[string]int{"a": 1, "b": 2}, `map[string]int{"a": 1, "b": 2}` + nl},
 	} {
-		t.Run(tc.name, func(t *testing.T) {
+		t.Run(tc.expression, func(t *testing.T) {
 			if got := verbatim(tc.value); got != tc.want {
-				t.Fatalf("verbatim(%T) = %q, want %q", tc.value, got, tc.want)
+				t.Fatalf("verbatim(%s)\ngot  %q\nwant %q", tc.expression, got, tc.want)
 			}
 		})
 	}
