@@ -182,7 +182,7 @@ func reflectValueAsString(r reflect.Value) string {
 	}
 
 	switch k0 {
-	case reflect.Interface, reflect.Pointer, reflect.UnsafePointer:
+	case reflect.Interface, reflect.Pointer:
 		if r.IsNil() {
 			return "<nil>"
 		}
