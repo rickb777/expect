@@ -95,6 +95,7 @@ func TestVerbatim(t *testing.T) {
 			`[]expect.Foo{{Yin: "a", yang: "b"}, {Yin: "þ", yang: "µ"}}` + nl},
 		{`&str`, &str, `c` + nl},
 		{`Foo{Yin: "a", yang: "b", opt: &str}`, Foo{Yin: "a", yang: "b", opt: &str}, `expect.Foo{Yin: "a", yang: "b", opt: &"c"}` + nl},
+		{`&Foo{Yin: "a", yang: "b", opt: &str}`, &Foo{Yin: "a", yang: "b", opt: &str}, `expect.Foo{Yin: "a", yang: "b", opt: &"c"}` + nl},
 		{`byteSlice{'O', 'K'}`, byteSlice{'O', 'K'}, `[79 75]` + nl + `"OK"` + nl},
 		{`[]octet{'O', 'K'}`, []octet{'O', 'K'}, `[79 75]` + nl + `"OK"` + nl},
 		{`map[string]int{"a": 1, "b": 2}`, map[string]int{"a": 1, "b": 2}, `map[string]int{"a": 1, "b": 2}` + nl},
